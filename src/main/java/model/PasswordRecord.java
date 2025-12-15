@@ -1,26 +1,32 @@
 package model;
 
+import java.time.LocalDateTime;
+
 public class PasswordRecord {
 
     private String platform;
     private String username;
     private String email;
     private String password;
+    private LocalDateTime createdAt;
 
-    public PasswordRecord(String platform, String username, String email, String password) {
+    public PasswordRecord(String platform, String email, String username, String password) {
         this.setPlatform(platform);
-        this.setUsername(username);
         this.setEmail(email);
+        this.setUsername(username);
         this.setPassword(password);
+        this.setCreatedAt(LocalDateTime.now());
     }
 
     public PasswordRecord(String platform, String email, String password) {
         this.setPlatform(platform);
-        this.setUsername("No proporcionado");
         this.setEmail(email);
+        this.setUsername("No proporcionado");
         this.setPassword(password);
+        this.setCreatedAt(LocalDateTime.now());
+
     }
-    public PasswordRecord(){}
+    //public PasswordRecord(){}
 
     public String getPlatform() {
         return platform;
@@ -53,5 +59,14 @@ public class PasswordRecord {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
 }
 

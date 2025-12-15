@@ -85,7 +85,7 @@ public class Password {
             case 0 -> UPPERCASE;
             case 1 -> NUMBER;
             case 2 -> LOWERCASE;
-            default -> SPECIAL;
+            default -> LOWERCASE;
         };
     }
 

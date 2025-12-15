@@ -1,8 +1,8 @@
 package model;
 import database.Database;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class PasswordManager {
@@ -10,8 +10,8 @@ public class PasswordManager {
     public void insertPassword(PasswordRecord passwordRecord) throws SQLException {
         Database db = new Database();
         String insert = "INSERT INTO passwords " +
-                "(platform, username, email, password) " +
-                "VALUES (?, ?, ?, ?)";
+                "(platform, username, email, password, created_at) " +
+                "VALUES (?, ?, ?, ?, ?)";
         try (Connection connection = db.setConnection();
              PreparedStatement insertStatement = connection.prepareStatement(insert)) {
 
@@ -23,6 +23,7 @@ public class PasswordManager {
             }
             insertStatement.setString(3, passwordRecord.getEmail());
             insertStatement.setString(4, passwordRecord.getPassword());
+            insertStatement.setTimestamp(5, Timestamp.valueOf(passwordRecord.getCreatedAt()));
             insertStatement.executeUpdate();
         }
     }
@@ -62,21 +63,50 @@ public class PasswordManager {
 
     }
 
-    public void getPassword(PasswordRecord passwordRecord) throws SQLException{
+    public PasswordRecord getPassword(String platform, String email, String username) throws SQLException {
         Database db = new Database();
-        String select = "SELECT * FROM passwords " +
-                "WHERE platform = ? " +
-                "AND (email = ? OR username = ?)";
-
+        String select = "SELECT * FROM passwords WHERE platform = ? AND (email = ? OR username = ?)";
         try (Connection connection = db.setConnection();
              PreparedStatement selectStatement = connection.prepareStatement(select)) {
 
-            selectStatement.setString(1, passwordRecord.getPlatform());
-            selectStatement.setString(2, passwordRecord.getEmail());
-            selectStatement.setString(3, passwordRecord.getUsername());
+            selectStatement.setString(1, platform);
+            selectStatement.setString(2, email);
+            selectStatement.setString(3, username);
 
-            selectStatement.executeQuery();
+            ResultSet resultSet = selectStatement.executeQuery();
+            if (resultSet.next()) {
+                PasswordRecord record = new PasswordRecord(
+                        resultSet.getString("platform"),
+                        resultSet.getString("username"),
+                        resultSet.getString("email"),
+                        resultSet.getString("password")
+                );
+                record.setCreatedAt(resultSet.getTimestamp("created_at").toLocalDateTime());
+                return record;
+            } else return null;
         }
-
     }
+
+
+    public List<PasswordRecord> getAllPasswords() throws SQLException {
+        List<PasswordRecord> records = new ArrayList<>();
+        Database db = new Database();
+        try (Connection connection = db.setConnection();
+             PreparedStatement statement = connection.prepareStatement("SELECT * FROM passwords")) {
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                String platform = resultSet.getString("platform");
+                String username = resultSet.getString("username");
+                String email = resultSet.getString("email");
+                String password = resultSet.getString("password");
+                Timestamp createdAt = resultSet.getTimestamp("created_at"); // si tienes la columna datetime
+                PasswordRecord record = new PasswordRecord(platform, username, email, password);
+                record.setCreatedAt(createdAt.toLocalDateTime());
+                records.add(record);
+            }
+
+        }
+        return records;
+    }
+
 }

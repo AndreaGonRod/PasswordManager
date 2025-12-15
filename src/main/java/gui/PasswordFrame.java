@@ -1,105 +1,71 @@
 package gui;
-import model.Password;
-import javax.swing.*;
-import java.awt.*;
-import java.awt.datatransfer.StringSelection;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 
+import controller.PasswordActionManager;
+import model.PasswordRecord;
+
+import javax.swing.*;
+import java.util.ArrayList;
 
 public class PasswordFrame extends JFrame {
 
-    private final PasswordPanel PANEL;
-    private char[] generatedPassword;
+    private final MainPanel mainPanel;
+    private final ArrayList<PasswordRecord> recordsList;
 
     public PasswordFrame() {
+        super("PASSWORD RECORD");
 
-        super("PASSWORD GEN");
+        // Lista de registros
+        recordsList = new ArrayList<>();
 
-        PANEL = new PasswordPanel();
-        add(PANEL);
-        this.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        this.setSize(600,425);
-        this.setResizable(false);
-        this.setLocationRelativeTo(null);
-        this.setVisible(true);
+        // Panel principal que contiene GeneratorPanel, FormPanel y RecordPanel
+        mainPanel = new MainPanel();
+        add(mainPanel);
 
-        ManagerPasswordFrame manager = new ManagerPasswordFrame();
+        // Configuración del frame
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        pack(); // Ajusta automáticamente el tamaño a los paneles
+        setLocationRelativeTo(null); // Centra en pantalla
+        setVisible(true);
 
-        PANEL.getGenerateButton().addActionListener(manager);
-        PANEL.getShowButton().addActionListener(manager);
-        PANEL.getPasswordField().addActionListener(manager);
-        PANEL.getCopyButton().addActionListener(manager);
+        // Controlador
+        PasswordActionManager manager = new PasswordActionManager(mainPanel, recordsList);
 
-        // Slider → TextField
-        PANEL.getLengthSlider().addChangeListener(e -> {
-            int value = PANEL.getLengthSlider().getValue();
-            if (!PANEL.getLengthField().getText().equals(String.valueOf(value))) {
-                PANEL.getLengthField().setText(String.valueOf(value));
+        // Listeners GeneratorPanel
+        mainPanel.getGeneratorPanel().getGenerateButton().addActionListener(manager);
+        mainPanel.getGeneratorPanel().getShowButton().addActionListener(manager);
+        mainPanel.getGeneratorPanel().getCopyButton().addActionListener(manager);
+
+        // Listener FormPanel
+        mainPanel.getFormPanel().getSaveButton().addActionListener(manager);
+
+        // Slider ↔ TextField
+        mainPanel.getGeneratorPanel().getLengthSlider().addChangeListener(e -> {
+            int value = mainPanel.getGeneratorPanel().getLengthSlider().getValue();
+            if (!mainPanel.getGeneratorPanel().getLengthField().getText().equals(String.valueOf(value))) {
+                mainPanel.getGeneratorPanel().getLengthField().setText(String.valueOf(value));
             }
         });
 
-        // TextField → Slider
-        PANEL.getLengthField().getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
+        mainPanel.getGeneratorPanel().getLengthField().getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             private void updateSlider() {
                 try {
-                    int value = Integer.parseInt(PANEL.getLengthField().getText());
-                    if (value >= PANEL.getLengthSlider().getMinimum() && value <= PANEL.getLengthSlider().getMaximum()) {
-                        if (PANEL.getLengthSlider().getValue() != value) {
-                            PANEL.getLengthSlider().setValue(value);
+                    int value = Integer.parseInt(mainPanel.getGeneratorPanel().getLengthField().getText());
+                    if (value >= mainPanel.getGeneratorPanel().getLengthSlider().getMinimum() &&
+                            value <= mainPanel.getGeneratorPanel().getLengthSlider().getMaximum()) {
+                        if (mainPanel.getGeneratorPanel().getLengthSlider().getValue() != value) {
+                            mainPanel.getGeneratorPanel().getLengthSlider().setValue(value);
                         }
                     }
                 } catch (NumberFormatException ignored) {}
             }
+
             @Override public void insertUpdate(javax.swing.event.DocumentEvent e) { updateSlider(); }
             @Override public void removeUpdate(javax.swing.event.DocumentEvent e) { updateSlider(); }
             @Override public void changedUpdate(javax.swing.event.DocumentEvent e) { updateSlider(); }
         });
     }
 
-    private class ManagerPasswordFrame implements ActionListener {
-        @Override
-        public void actionPerformed(ActionEvent e) {
-
-            if (e.getSource() == PANEL.getGenerateButton()) {
-                Password password = new Password();
-                int length = Integer.parseInt(PANEL.getLengthField().getText());
-                    password.generatePassword(length);
-                    generatedPassword = password.getGeneratedPassword();
-
-                    if(PANEL.getShowButton().getText().equals("MOSTRAR")) {
-                        PANEL.getPasswordField().setText("*".repeat(generatedPassword.length));
-                    }else PANEL.getPasswordField().setText(new String(generatedPassword));
-            }
-            if (e.getSource() == PANEL.getShowButton()) {
-                if (generatedPassword == null) return;
-
-                if (PANEL.getShowButton().getText().equals("MOSTRAR")) {
-                    PANEL.getPasswordField().setText(new String(generatedPassword));
-                    PANEL.getShowButton().setText("OCULTAR");
-
-                } else {
-                    PANEL.getPasswordField().setText("*".repeat(generatedPassword.length));
-                    PANEL.getShowButton().setText("MOSTRAR");
-                }
-            }
-            if(e.getSource() == PANEL.getCopyButton()){
-                if(generatedPassword == null) return;
-
-                Toolkit.getDefaultToolkit().getSystemClipboard().setContents(new StringSelection(new String(generatedPassword)), null);
-                PANEL.getCopyButton().setFont(new Font("Arial", Font.ITALIC,16));
-                PANEL.getCopyButton().setText("¡Copiado!");
-                PANEL.getCopyButton().setBackground(new Color(137,137,137));
-                new Timer(2500, ev -> {
-                    PANEL.getCopyButton().setFont(new Font("Arial", Font.BOLD,16));
-                    PANEL.getCopyButton().setText("COPIAR");
-                    PANEL.getCopyButton().setBackground(new Color(102,0,51));
-                }).start();
-            }
-
-        }
+    public MainPanel getMainPanel() {
+        return mainPanel;
     }
 }
-
-
-
