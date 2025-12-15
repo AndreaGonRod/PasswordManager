@@ -25,7 +25,7 @@ test {
 }
 
 application {
-    mainClass = 'controller.Main'  // Gradle 7+ usa mainClass en vez de mainClassName
+    mainClass = 'controller.App'  // Gradle 7+ usa mainClass en vez de mainClassName
 }
 
 jar {

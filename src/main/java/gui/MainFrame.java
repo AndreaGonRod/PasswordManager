@@ -6,12 +6,12 @@ import model.PasswordRecord;
 import javax.swing.*;
 import java.util.ArrayList;
 
-public class PasswordFrame extends JFrame {
+public class MainFrame extends JFrame {
 
     private final MainPanel mainPanel;
     private final ArrayList<PasswordRecord> recordsList;
 
-    public PasswordFrame() {
+    public MainFrame() {
         super("PASSWORD RECORD");
 
         // Lista de registros

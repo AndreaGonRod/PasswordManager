@@ -1,9 +1,9 @@
 package controller;
-import gui.PasswordFrame;
+import gui.MainFrame;
 import javax.swing.*;
 import java.sql.SQLException;
 
-public class Main {
+public class App {
 
     public static void main(String[] args) throws SQLException{
 
@@ -13,7 +13,7 @@ public class Main {
             throw new RuntimeException(e);
         }
 
-        SwingUtilities.invokeLater(PasswordFrame::new);
+        SwingUtilities.invokeLater(MainFrame::new);
 
     }
 }
