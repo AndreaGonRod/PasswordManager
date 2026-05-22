@@ -1,0 +1,1 @@
+Aplicación de escritorio en Java para almacenar credenciales y generar contraseñas seguras con la longitud deseada. Cuenta con una interfaz intuitiva en JavaFX diseñada con Scene Builder y persistencia de datos gestionada mediante JDBC.
